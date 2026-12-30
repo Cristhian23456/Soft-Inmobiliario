@@ -30,3 +30,11 @@
 - **Embebido de PostgREST:** `select("rol, tenants (id, nombre)")` trae datos de la tabla relacionada por su llave foránea en una sola consulta.
 - **`cache()` de React:** evita repetir la misma consulta varias veces en una misma petición (layout + página).
 - **`redirect()` en un componente:** si el usuario no cumple una condición, se le envía a otra ruta antes de mostrar nada.
+
+## Panel protegido
+- **Defensa en profundidad:** varias capas de seguridad (proxy → página → RLS). Si una falla, la siguiente protege.
+- **Rutas dinámicas `[tenant]`:** la carpeta entre corchetes captura un valor de la URL (`/abc-123` → `tenant = "abc-123"`).
+- **`notFound()`:** responde 404. Se usa también para no revelar que una empresa existe si no eres miembro.
+- **`loading.tsx`:** esqueleto automático mientras la página carga (envuelve la página en `<Suspense>`).
+- **`usePathname()`:** hook de cliente que dice la URL actual (para resaltar el menú activo).
+- **Diseño responsive con Tailwind:** clases sin prefijo = celular; `md:` = pantallas medianas en adelante.

@@ -1,4 +1,5 @@
 import { cache } from "react";
+import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import type { Rol, TipoTenant } from "./types";
 
@@ -36,3 +37,10 @@ export const obtenerEmpresa = cache(async (tenantId: string): Promise<Empresa | 
   const empresas = await misEmpresas();
   return empresas.find((e) => e.id === tenantId) ?? null;
 });
+
+/** Para páginas del panel: devuelve la empresa o responde 404 si el usuario no es miembro. */
+export async function requerirEmpresa(tenantId: string): Promise<Empresa> {
+  const empresa = await obtenerEmpresa(tenantId);
+  if (!empresa) notFound();
+  return empresa;
+}
