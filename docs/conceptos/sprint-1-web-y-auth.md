@@ -15,3 +15,11 @@
 - **`getClaims()` vs `getSession()`:** `getClaims()` valida la firma del token; `getSession()` solo lo lee de la cookie. En el servidor siempre `getClaims()`.
 - **Publishable key:** puede ir al navegador. La seguridad la pone RLS, no la clave.
 - **Tipos generados (`Database`):** TypeScript conoce tablas, columnas y funciones; si escribes mal una columna, el editor avisa.
+
+## Formularios con Server Actions
+- **Server Action (`"use server"`):** función que corre en el servidor y se llama desde un `<form action={...}>`. No hace falta escribir una API.
+- **`useActionState(accion, estadoInicial)`:** hook de React que guarda lo que devolvió la acción (errores, valores) para volver a pintar el formulario.
+- **`useFormStatus()`:** dice si el formulario se está enviando (para desactivar el botón).
+- **Zod:** describe la forma de los datos (`z.email()`, `z.string().min(8)`) y valida; `z.flattenError` agrupa errores por campo.
+- **`redirect()`:** dentro de una Server Action manda al usuario a otra página (lanza una excepción especial; no va dentro de `try/catch`).
+- **Validar en el servidor siempre:** la validación del navegador ayuda, pero cualquiera puede saltársela.
