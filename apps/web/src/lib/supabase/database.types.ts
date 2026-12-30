@@ -112,7 +112,7 @@ isOneToOne: false
           }
           Functions: {
             "crear_tenant":
-{ Args: { "p_nombre": string,"p_tipo"?: Database["public"]['Enums']["tenant_tipo"] }; Returns: string
+{ Args: { "p_nombre": string,"p_ruc"?: string,"p_tipo"?: Database["public"]['Enums']["tenant_tipo"] }; Returns: string
                            },
 "es_miembro":
 { Args: { "p_tenant": string }; Returns: boolean
