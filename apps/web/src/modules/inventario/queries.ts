@@ -81,7 +81,7 @@ export const obtenerLote = cache(async (tenantId: string, proyectoId: string, lo
   const { data, error } = await supabase
     .from("lotes")
     .select(
-      "id, codigo, area_m2, precio_m2, precio_total, estado, apartado_hasta, actualizado_en, manzana_id, manzanas (id, codigo), proyectos (id, nombre)",
+      "id, codigo, area_m2, precio_m2, precio_total, estado, apartado_hasta, estado_cambiado_en, actualizado_en, manzana_id, manzanas (id, codigo), proyectos (id, nombre)",
     )
     .eq("tenant_id", tenantId)
     .eq("proyecto_id", proyectoId)
