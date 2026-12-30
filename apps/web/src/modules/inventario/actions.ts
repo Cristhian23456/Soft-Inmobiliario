@@ -5,7 +5,7 @@ import { refresh } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { validar, valoresDe, type EstadoFormulario } from "@/lib/formularios";
 import { mensajeErrorDb } from "@/lib/errores-db";
-import { esquemaManzana, esquemaProyecto } from "./schemas";
+import { esquemaLote, esquemaManzana, esquemaProyecto } from "./schemas";
 
 // ---------------------------------------------------------------- Proyectos
 
@@ -113,4 +113,65 @@ export async function eliminarManzana(tenantId: string, manzanaId: string) {
   const { error } = await supabase.from("manzanas").delete().eq("tenant_id", tenantId).eq("id", manzanaId);
   if (error) throw new Error(mensajeErrorDb(error, "eliminar la manzana"));
   refresh();
+}
+
+// ---------------------------------------------------------------- Lotes
+
+const MSJ_LOTE_REPETIDO = "Ya existe un lote con ese código en este proyecto.";
+
+export async function crearLote(
+  tenantId: string,
+  proyectoId: string,
+  _previo: EstadoFormulario,
+  formData: FormData,
+): Promise<EstadoFormulario> {
+  const v = validar(esquemaLote, formData);
+  if (!v.ok) return v.estado;
+  const supabase = await createClient();
+  const { error } = await supabase
+    .from("lotes")
+    .insert({ tenant_id: tenantId, proyecto_id: proyectoId, ...v.datos });
+  if (error) {
+    return {
+      error: error.code === "23505" ? MSJ_LOTE_REPETIDO : mensajeErrorDb(error, "crear el lote"),
+      valores: valoresDe(formData),
+    };
+  }
+  if (formData.get("otro") === "1") {
+    return { exito: `Lote ${v.datos.codigo} creado. Puedes cargar el siguiente.`, valores: { manzana_id: v.datos.manzana_id ?? "", precio_m2: String(v.datos.precio_m2) } };
+  }
+  redirect(`/${tenantId}/proyectos/${proyectoId}`);
+}
+
+export async function actualizarLote(
+  tenantId: string,
+  proyectoId: string,
+  loteId: string,
+  _previo: EstadoFormulario,
+  formData: FormData,
+): Promise<EstadoFormulario> {
+  const v = validar(esquemaLote, formData);
+  if (!v.ok) return v.estado;
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("lotes")
+    .update(v.datos)
+    .eq("tenant_id", tenantId)
+    .eq("id", loteId)
+    .select("id");
+  if (error) {
+    return {
+      error: error.code === "23505" ? MSJ_LOTE_REPETIDO : mensajeErrorDb(error, "guardar el lote"),
+      valores: valoresDe(formData),
+    };
+  }
+  if (!data?.length) return { error: "No tienes permiso para editar este lote." };
+  redirect(`/${tenantId}/proyectos/${proyectoId}/lotes/${loteId}`);
+}
+
+export async function eliminarLote(tenantId: string, proyectoId: string, loteId: string) {
+  const supabase = await createClient();
+  const { error } = await supabase.from("lotes").delete().eq("tenant_id", tenantId).eq("id", loteId);
+  if (error) throw new Error(mensajeErrorDb(error, "eliminar el lote"));
+  redirect(`/${tenantId}/proyectos/${proyectoId}`);
 }

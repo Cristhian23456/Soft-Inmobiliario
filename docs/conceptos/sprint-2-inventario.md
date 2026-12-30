@@ -30,3 +30,10 @@
 - **Guardas de tipo (`esEstadoLote(v): v is EstadoLote`):** validan un valor que viene de fuera y le dicen a TypeScript su tipo.
 - **Orden natural (`localeCompare(..., { numeric: true })`):** compara números dentro del texto como números.
 - **Diseño adaptable de tablas:** en celular, tarjetas (`md:hidden`); en escritorio, tabla (`hidden md:block`).
+
+## Formularios de lotes
+- **Componente controlado (`value` + `onChange` + `useState`):** React conoce el valor en cada tecla; sirve para cálculos en vivo (total).
+- **Componente no controlado (`defaultValue`):** el navegador guarda el valor; más simple cuando no hace falta reaccionar a cada tecla.
+- **`key` para reiniciar un componente:** cambiar la `key` hace que React lo cree de nuevo, vaciando el formulario tras guardar.
+- **Botón con `name` y `value`:** un formulario puede tener dos botones de envío; el servidor sabe cuál se pulsó (`formData.get("otro")`).
+- **Una sola fuente de verdad:** el total oficial lo calcula la base; la app no lo guarda para no tener dos versiones del mismo dato.
