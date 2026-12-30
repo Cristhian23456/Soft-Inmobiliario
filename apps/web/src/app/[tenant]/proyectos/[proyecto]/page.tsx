@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { requerirEmpresa } from "@/modules/nucleo/queries";
 import { esAdmin } from "@/modules/nucleo/types";
-import { obtenerProyecto } from "@/modules/inventario/queries";
+import { listarManzanas, obtenerProyecto } from "@/modules/inventario/queries";
+import { Manzanas } from "@/modules/inventario/components/manzanas";
 import { Titulo } from "@/components/ui/titulo";
 import { claseBoton } from "@/components/ui/boton";
 import { formatoM2 } from "@/lib/formato";
@@ -13,6 +14,7 @@ export default async function ProyectoPage({ params }: PageProps<"/[tenant]/proy
   const { tenant, proyecto: proyectoId } = await params;
   const empresa = await requerirEmpresa(tenant);
   const proyecto = await obtenerProyecto(tenant, proyectoId);
+  const manzanas = await listarManzanas(tenant, proyecto.id);
   const admin = esAdmin(empresa.rol);
   const base = `/${tenant}/proyectos/${proyecto.id}`;
 
@@ -40,6 +42,10 @@ export default async function ProyectoPage({ params }: PageProps<"/[tenant]/proy
       >
         {proyecto.nombre}
       </Titulo>
+
+      <div className="space-y-10">
+        <Manzanas tenantId={tenant} proyectoId={proyecto.id} manzanas={manzanas} admin={admin} />
+      </div>
     </>
   );
 }
