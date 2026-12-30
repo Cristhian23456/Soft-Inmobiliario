@@ -6,6 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 import { validar, type EstadoFormulario } from "@/lib/formularios";
 import { esquemaLogin, esquemaRegistro } from "./schemas";
 import { mensajeErrorAuth } from "./errores";
+import { destinoSeguro } from "@/lib/destino";
 
 export async function iniciarSesion(
   _previo: EstadoFormulario,
@@ -19,7 +20,7 @@ export async function iniciarSesion(
   if (error) {
     return { error: mensajeErrorAuth(error.code, error.message), valores: { email: v.datos.email } };
   }
-  redirect("/");
+  redirect(destinoSeguro(formData.get("siguiente")) ?? "/");
 }
 
 export async function registrarse(
@@ -49,7 +50,7 @@ export async function registrarse(
   if (!data.session) {
     return { exito: "Te enviamos un correo para confirmar tu cuenta. Revisa tu bandeja de entrada." };
   }
-  redirect("/");
+  redirect(destinoSeguro(formData.get("siguiente")) ?? "/");
 }
 
 export async function cerrarSesion() {
