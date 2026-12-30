@@ -8,6 +8,8 @@ import { AccionesEstado } from "@/modules/inventario/components/acciones-estado"
 import { ROLES_ESTADO } from "@/modules/inventario/types";
 import { Titulo } from "@/components/ui/titulo";
 import { ahoraMs } from "@/lib/tiempo";
+import { enlaceWhatsApp, mensajeCompartirLote } from "@/lib/whatsapp";
+import { BotonWhatsApp } from "@/components/ui/boton-whatsapp";
 import { claseBoton } from "@/components/ui/boton";
 import { formatoFechaHora, formatoM2, formatoUSD, tiempoRestante } from "@/lib/formato";
 
@@ -54,6 +56,26 @@ export default async function LotePage({ params }: PageProps<"/[tenant]/proyecto
         Lote {lote.manzana ? `${lote.manzana.codigo}-` : ""}
         {lote.codigo} <EtiquetaEstado estado={lote.estado} />
       </Titulo>
+
+      <div className="mb-6">
+        <BotonWhatsApp
+          href={enlaceWhatsApp(
+            null,
+            mensajeCompartirLote({
+              empresa: empresa.nombre,
+              lote: {
+                proyecto: lote.proyecto.nombre,
+                codigo: lote.codigo,
+                manzana: lote.manzana?.codigo,
+                area_m2: lote.area_m2,
+                precio_total: lote.precio_total,
+              },
+            }),
+          )}
+        >
+          Compartir por WhatsApp
+        </BotonWhatsApp>
+      </div>
 
       <dl className="grid max-w-2xl gap-3 sm:grid-cols-2">
         {datos.map((d) => (
