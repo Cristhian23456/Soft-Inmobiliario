@@ -39,7 +39,12 @@ export async function actualizarProyecto(
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("proyectos")
-    .update({ descripcion: null, area_total_m2: null, ...v.datos })
+    .update({
+      nombre: v.datos.nombre,
+      // undefined no viaja en JSON: se convierte a null para poder vaciar el campo.
+      descripcion: v.datos.descripcion ?? null,
+      area_total_m2: v.datos.area_total_m2 ?? null,
+    })
     .eq("tenant_id", tenantId)
     .eq("id", proyectoId)
     .select("id");

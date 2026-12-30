@@ -12,3 +12,8 @@
 ## Formato y errores
 - **`Intl.NumberFormat("es-EC", { style: "currency", currency: "USD" })`:** formato de moneda local.
 - **Códigos de error de Postgres:** `23505` único repetido, `23514` CHECK, `23503` llave foránea, `42501` permiso (RLS), `P0001` excepción propia (`raise exception`).
+
+## Editar y eliminar
+- **`on delete cascade`:** al borrar el padre (proyecto) la base borra automáticamente los hijos (manzanas, lotes).
+- **`undefined` vs `null`:** `JSON.stringify` omite las claves `undefined`; para vaciar una columna hay que mandar `null`.
+- **`<details>` + casilla `required`:** confirmación sin JavaScript ni ventanas emergentes; el navegador no envía el formulario hasta marcarla.
