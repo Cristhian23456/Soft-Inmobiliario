@@ -23,3 +23,10 @@
 - **Zod:** describe la forma de los datos (`z.email()`, `z.string().min(8)`) y valida; `z.flattenError` agrupa errores por campo.
 - **`redirect()`:** dentro de una Server Action manda al usuario a otra página (lanza una excepción especial; no va dentro de `try/catch`).
 - **Validar en el servidor siempre:** la validación del navegador ayuda, pero cualquiera puede saltársela.
+
+## Onboarding y multi-empresa
+- **RPC (`supabase.rpc("crear_tenant", ...)`):** llamar a una función de PostgreSQL desde la app.
+- **Sobrecarga de funciones en Postgres:** dos funciones con el mismo nombre y distintos parámetros conviven; por eso, al cambiar la firma, primero `drop function`.
+- **Embebido de PostgREST:** `select("rol, tenants (id, nombre)")` trae datos de la tabla relacionada por su llave foránea en una sola consulta.
+- **`cache()` de React:** evita repetir la misma consulta varias veces en una misma petición (layout + página).
+- **`redirect()` en un componente:** si el usuario no cumple una condición, se le envía a otra ruta antes de mostrar nada.
