@@ -1,0 +1,10 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: ui-sans-serif, system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --color-marca-50: #eef7f3;
+  --color-marca-100: #d5ece2;
+  --color-marca-500: #2f8f6b;
+  --color-marca-600: #237556;
+  --color-marca-700: #1b5c44;
+}

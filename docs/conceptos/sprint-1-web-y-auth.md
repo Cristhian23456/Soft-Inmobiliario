@@ -1,0 +1,17 @@
+# Conceptos · Sprint 1 (web y autenticación)
+
+## Next.js 16
+- **App Router:** cada carpeta en `src/app` es una ruta. `page.tsx` = pantalla, `layout.tsx` = marco compartido.
+- **Server Component (por defecto):** se ejecuta en el servidor; puede consultar la base de datos directamente.
+- **Client Component (`"use client"`):** corre en el navegador; para formularios interactivos, estados, clics.
+- **Cache Components (`cacheComponents: true`):** Next.js prerenderiza un "cascarón" estático y transmite
+  (streaming) lo dinámico. Todo lo que lee cookies, `params` o la base de datos va dentro de `<Suspense>`
+  o de un `loading.tsx`, que muestra un esqueleto mientras llega el contenido.
+- **`proxy.ts` (antes `middleware.ts`):** se ejecuta antes de cada petición. Aquí renueva la sesión.
+- **`LayoutProps<"/ruta">` / `PageProps<"/ruta">`:** tipos globales que Next.js genera para `params` y `searchParams` (son Promesas: se usan con `await`).
+
+## Supabase SSR
+- **`@supabase/ssr`:** guarda la sesión en cookies para que servidor y navegador compartan el mismo usuario.
+- **`getClaims()` vs `getSession()`:** `getClaims()` valida la firma del token; `getSession()` solo lo lee de la cookie. En el servidor siempre `getClaims()`.
+- **Publishable key:** puede ir al navegador. La seguridad la pone RLS, no la clave.
+- **Tipos generados (`Database`):** TypeScript conoce tablas, columnas y funciones; si escribes mal una columna, el editor avisa.
