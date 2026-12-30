@@ -26,3 +26,15 @@ export const obtenerProyecto = cache(async (tenantId: string, proyectoId: string
   if (!data) notFound();
   return data;
 });
+
+export const listarManzanas = cache(async (tenantId: string, proyectoId: string) => {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("manzanas")
+    .select("id, codigo, lotes (count)")
+    .eq("tenant_id", tenantId)
+    .eq("proyecto_id", proyectoId)
+    .order("codigo");
+  if (error) throw new Error(error.message);
+  return data.map((m) => ({ id: m.id, codigo: m.codigo, lotes: m.lotes[0]?.count ?? 0 }));
+});

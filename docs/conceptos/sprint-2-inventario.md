@@ -17,3 +17,9 @@
 - **`on delete cascade`:** al borrar el padre (proyecto) la base borra automáticamente los hijos (manzanas, lotes).
 - **`undefined` vs `null`:** `JSON.stringify` omite las claves `undefined`; para vaciar una columna hay que mandar `null`.
 - **`<details>` + casilla `required`:** confirmación sin JavaScript ni ventanas emergentes; el navegador no envía el formulario hasta marcarla.
+
+## Manzanas
+- **`on delete set null (columna)`:** al borrar el padre, la base pone `null` solo en esa columna del hijo (el lote sigue existiendo y conserva su `tenant_id`).
+- **Conteo embebido `lotes (count)`:** PostgREST cuenta filas relacionadas sin traerlas.
+- **`refresh()` (Next.js 16):** desde una Server Action vuelve a ejecutar la parte dinámica de la página actual para mostrar los datos nuevos.
+- **Reseteo de formularios en React 19:** tras una acción, los campos no controlados vuelven a su `defaultValue`.
