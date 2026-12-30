@@ -2,7 +2,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { requerirEmpresa } from "@/modules/nucleo/queries";
 import { esAdmin } from "@/modules/nucleo/types";
-import { listarManzanas, obtenerProyecto } from "@/modules/inventario/queries";
+import { listarLotes, listarManzanas, obtenerProyecto } from "@/modules/inventario/queries";
+import { esEstadoLote } from "@/modules/inventario/types";
+import { TablaLotes } from "@/modules/inventario/components/tabla-lotes";
+import { FiltrosLotes } from "@/modules/inventario/components/filtros-lotes";
+import { ContadoresLotes } from "@/modules/inventario/components/contadores-lotes";
 import { Manzanas } from "@/modules/inventario/components/manzanas";
 import { Titulo } from "@/components/ui/titulo";
 import { claseBoton } from "@/components/ui/boton";
@@ -10,11 +14,20 @@ import { formatoM2 } from "@/lib/formato";
 
 export const metadata: Metadata = { title: "Proyecto" };
 
-export default async function ProyectoPage({ params }: PageProps<"/[tenant]/proyectos/[proyecto]">) {
+export default async function ProyectoPage({ params, searchParams }: PageProps<"/[tenant]/proyectos/[proyecto]">) {
   const { tenant, proyecto: proyectoId } = await params;
+  const filtros = await searchParams;
+  const estado = esEstadoLote(filtros.estado) ? filtros.estado : undefined;
+  const manzanaId = typeof filtros.manzana === "string" && filtros.manzana ? filtros.manzana : undefined;
   const empresa = await requerirEmpresa(tenant);
   const proyecto = await obtenerProyecto(tenant, proyectoId);
-  const manzanas = await listarManzanas(tenant, proyecto.id);
+  const [manzanas, lotes] = await Promise.all([
+    listarManzanas(tenant, proyecto.id),
+    listarLotes(tenant, proyecto.id),
+  ]);
+  const filtrados = lotes.filter(
+    (l) => (!estado || l.estado === estado) && (!manzanaId || l.manzana?.id === manzanaId),
+  );
   const admin = esAdmin(empresa.rol);
   const base = `/${tenant}/proyectos/${proyecto.id}`;
 
@@ -44,6 +57,28 @@ export default async function ProyectoPage({ params }: PageProps<"/[tenant]/proy
       </Titulo>
 
       <div className="space-y-10">
+        <ContadoresLotes lotes={lotes} />
+
+        <section className="space-y-3">
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            <h2 className="font-semibold">Lotes</h2>
+            <FiltrosLotes
+              estado={estado}
+              extra={
+                manzanas.length
+                  ? {
+                      nombre: "manzana",
+                      etiqueta: "Manzana",
+                      valor: manzanaId,
+                      opciones: manzanas.map((m) => ({ valor: m.id, texto: m.codigo })),
+                    }
+                  : undefined
+              }
+            />
+          </div>
+          <TablaLotes tenantId={tenant} lotes={filtrados} />
+        </section>
+
         <Manzanas tenantId={tenant} proyectoId={proyecto.id} manzanas={manzanas} admin={admin} />
       </div>
     </>

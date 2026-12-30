@@ -23,3 +23,10 @@
 - **Conteo embebido `lotes (count)`:** PostgREST cuenta filas relacionadas sin traerlas.
 - **`refresh()` (Next.js 16):** desde una Server Action vuelve a ejecutar la parte dinámica de la página actual para mostrar los datos nuevos.
 - **Reseteo de formularios en React 19:** tras una acción, los campos no controlados vuelven a su `defaultValue`.
+
+## Listados y filtros
+- **`searchParams`:** parámetros de la URL (`?estado=...`). En Next.js 16 es una Promesa: `await searchParams`.
+- **Formulario `method="get"`:** al enviar, el navegador pone los campos en la URL; la página se vuelve a pedir con esos filtros.
+- **Guardas de tipo (`esEstadoLote(v): v is EstadoLote`):** validan un valor que viene de fuera y le dicen a TypeScript su tipo.
+- **Orden natural (`localeCompare(..., { numeric: true })`):** compara números dentro del texto como números.
+- **Diseño adaptable de tablas:** en celular, tarjetas (`md:hidden`); en escritorio, tabla (`hidden md:block`).
