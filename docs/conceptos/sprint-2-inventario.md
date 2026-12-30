@@ -37,3 +37,11 @@
 - **`key` para reiniciar un componente:** cambiar la `key` hace que React lo cree de nuevo, vaciando el formulario tras guardar.
 - **Botón con `name` y `value`:** un formulario puede tener dos botones de envío; el servidor sabe cuál se pulsó (`formData.get("otro")`).
 - **Una sola fuente de verdad:** el total oficial lo calcula la base; la app no lo guarda para no tener dos versiones del mismo dato.
+
+## Pruebas
+- **pgTAP:** framework de pruebas dentro de PostgreSQL. `plan(n)` dice cuántas pruebas hay; `is(a, b, 'mensaje')` compara; `throws_ok(sql, 'código')` espera un error; `finish()` cierra.
+- **Transacción + `rollback`:** cada archivo de prueba deshace todo al final; la base queda limpia.
+- **Suplantar un usuario en SQL:** `set local role authenticated` + `request.jwt.claims` con el `sub` del usuario. Así `auth.uid()` devuelve ese usuario y RLS actúa como en la app.
+- **Vitest:** corre pruebas de TypeScript (`describe`, `it`, `expect`). `it.each` repite una prueba con varios casos.
+- **Prueba de caso límite:** "30.000" en Ecuador es treinta mil, no treinta. Las pruebas fijan esa regla para que nadie la rompa sin darse cuenta.
+- **CI (Integración Continua):** GitHub Actions ejecuta lint, pruebas y build en cada cambio; si algo falla, se ve en rojo antes de fusionar.

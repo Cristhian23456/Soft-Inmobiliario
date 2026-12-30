@@ -7,12 +7,12 @@ import { Alerta } from "@/components/ui/alerta";
 import { BotonEnviar } from "@/components/ui/boton-enviar";
 import type { EstadoFormulario } from "@/lib/formularios";
 import { formatoUSD } from "@/lib/formato";
+import { parsearNumero } from "@/lib/numeros";
 
 type Accion = (previo: EstadoFormulario, formData: FormData) => Promise<EstadoFormulario>;
 
 const aNumero = (v: string) => {
-  const limpio = v.replace(/\s/g, "");
-  const n = Number(limpio.includes(",") ? limpio.replace(/\./g, "").replace(",", ".") : limpio);
+  const n = parsearNumero(v);
   return Number.isFinite(n) ? n : 0;
 };
 

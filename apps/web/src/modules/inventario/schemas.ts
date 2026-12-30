@@ -1,15 +1,13 @@
 import { z } from "zod";
 import { textoOpcional } from "@/lib/formularios";
+import { parsearNumero } from "@/lib/numeros";
 
-/** Número decimal escrito por el usuario; acepta coma o punto ("1.234,50" o "1234.50"). */
+/** Número escrito por el usuario (formato de Ecuador o con punto decimal). Ver `parsearNumero`. */
 export const numeroDecimal = (mensaje: string) =>
   z
     .string()
-    .trim()
-    .transform((v) => v.replace(/\s/g, ""))
-    .transform((v) => (v.includes(",") ? v.replace(/\./g, "").replace(",", ".") : v))
-    .refine((v) => v !== "" && Number.isFinite(Number(v)), { error: mensaje })
-    .transform(Number);
+    .transform(parsearNumero)
+    .refine((n) => Number.isFinite(n), { error: mensaje });
 
 export const esquemaProyecto = z.object({
   nombre: z.string().trim().min(2, { error: "Escribe el nombre del proyecto." }).max(120),
