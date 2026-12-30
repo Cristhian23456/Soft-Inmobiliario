@@ -12,3 +12,9 @@
 - **`using` vs `with check` en update:** `using` decide qué filas puedes tocar (las tuyas o sin asignar); `with check` decide cómo deben quedar (asignadas a ti). Así puedes "tomar" un lead libre pero no regalarlo a otro.
 - **Subconsulta en una política (`exists (select 1 from leads ...)`):** dentro de la política, la subconsulta también respeta RLS; si no ves el lead, no ves sus notas.
 - **LOPDP (Ley Orgánica de Protección de Datos Personales, Ecuador):** guardar si la persona aceptó que la contacten y cuándo.
+
+## Pantallas del CRM
+- **Tipos generados para updates:** `Database["public"]["Tables"]["leads"]["Update"]` describe qué columnas se pueden mandar en un `update`; TypeScript avisa si escribes una que no existe.
+- **Formularios por permiso:** el vendedor no ve el selector de vendedor; además, la base lo impide con RLS (la interfaz nunca es la única barrera).
+- **Selectores dependientes en dos pasos:** el lote de interés depende del proyecto guardado; sin JavaScript extra, primero se guarda el proyecto y luego aparecen sus lotes.
+- **`Promise.all`:** lanza varias consultas a la vez en lugar de una tras otra; la página carga más rápido.
