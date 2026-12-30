@@ -9,6 +9,7 @@ import { FiltrosLotes } from "@/modules/inventario/components/filtros-lotes";
 import { ContadoresLotes } from "@/modules/inventario/components/contadores-lotes";
 import { Manzanas } from "@/modules/inventario/components/manzanas";
 import { Titulo } from "@/components/ui/titulo";
+import { ahoraMs } from "@/lib/tiempo";
 import { claseBoton } from "@/components/ui/boton";
 import { formatoM2 } from "@/lib/formato";
 
@@ -20,6 +21,7 @@ export default async function ProyectoPage({ params, searchParams }: PageProps<"
   const estado = esEstadoLote(filtros.estado) ? filtros.estado : undefined;
   const manzanaId = typeof filtros.manzana === "string" && filtros.manzana ? filtros.manzana : undefined;
   const empresa = await requerirEmpresa(tenant);
+  const ahora = await ahoraMs();
   const proyecto = await obtenerProyecto(tenant, proyectoId);
   const [manzanas, lotes] = await Promise.all([
     listarManzanas(tenant, proyecto.id),
@@ -81,7 +83,7 @@ export default async function ProyectoPage({ params, searchParams }: PageProps<"
               }
             />
           </div>
-          <TablaLotes tenantId={tenant} lotes={filtrados} />
+          <TablaLotes tenantId={tenant} lotes={filtrados} ahora={ahora} />
         </section>
 
         <Manzanas tenantId={tenant} proyectoId={proyecto.id} manzanas={manzanas} admin={admin} />

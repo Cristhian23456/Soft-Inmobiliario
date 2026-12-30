@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { formatoM2, formatoUSD } from "@/lib/formato";
+import { formatoM2, formatoUSD, tiempoRestante } from "@/lib/formato";
 import type { FilaLote } from "../queries";
 import { EtiquetaEstado } from "./estado-lote";
 
@@ -8,10 +8,13 @@ export function TablaLotes({
   tenantId,
   lotes,
   mostrarProyecto = false,
+  ahora,
 }: {
   tenantId: string;
   lotes: FilaLote[];
   mostrarProyecto?: boolean;
+  /** Momento actual (ms) para calcular cuánto falta para que venza un apartado. */
+  ahora: number;
 }) {
   if (lotes.length === 0) {
     return (
@@ -20,6 +23,14 @@ export function TablaLotes({
       </p>
     );
   }
+  const vence = (l: FilaLote) =>
+    l.estado === "apartado" ? (
+      <span
+        className={`block text-xs ${tiempoRestante(l.apartado_hasta, ahora) === "vencido" ? "text-red-600" : "text-amber-700"}`}
+      >
+        {tiempoRestante(l.apartado_hasta, ahora)}
+      </span>
+    ) : null;
   const href = (l: FilaLote) => `/${tenantId}/proyectos/${l.proyecto.id}/lotes/${l.id}`;
 
   return (
@@ -33,7 +44,10 @@ export function TablaLotes({
                   {l.manzana ? `Mz ${l.manzana.codigo} · ` : ""}
                   {l.codigo}
                 </span>
-                <EtiquetaEstado estado={l.estado} />
+                <span className="text-right">
+                  <EtiquetaEstado estado={l.estado} />
+                  {vence(l)}
+                </span>
               </div>
               {mostrarProyecto && <p className="text-xs text-slate-500">{l.proyecto.nombre}</p>}
               <p className="mt-1 text-sm text-slate-600">
@@ -73,6 +87,7 @@ export function TablaLotes({
                 <td className="px-4 py-2 text-right font-medium tabular-nums">{formatoUSD(l.precio_total)}</td>
                 <td className="px-4 py-2">
                   <EtiquetaEstado estado={l.estado} />
+                  {vence(l)}
                 </td>
               </tr>
             ))}

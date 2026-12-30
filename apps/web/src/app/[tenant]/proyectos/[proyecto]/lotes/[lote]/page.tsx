@@ -7,14 +7,16 @@ import { EtiquetaEstado } from "@/modules/inventario/components/estado-lote";
 import { AccionesEstado } from "@/modules/inventario/components/acciones-estado";
 import { ROLES_ESTADO } from "@/modules/inventario/types";
 import { Titulo } from "@/components/ui/titulo";
+import { ahoraMs } from "@/lib/tiempo";
 import { claseBoton } from "@/components/ui/boton";
-import { formatoFechaHora, formatoM2, formatoUSD } from "@/lib/formato";
+import { formatoFechaHora, formatoM2, formatoUSD, tiempoRestante } from "@/lib/formato";
 
 export const metadata: Metadata = { title: "Lote" };
 
 export default async function LotePage({ params }: PageProps<"/[tenant]/proyectos/[proyecto]/lotes/[lote]">) {
   const { tenant, proyecto: proyectoId, lote: loteId } = await params;
   const empresa = await requerirEmpresa(tenant);
+  const ahora = await ahoraMs();
   const lote = await obtenerLote(tenant, proyectoId, loteId);
   const admin = esAdmin(empresa.rol);
   const puedeCambiarEstado = (ROLES_ESTADO as readonly string[]).includes(empresa.rol);
@@ -25,7 +27,10 @@ export default async function LotePage({ params }: PageProps<"/[tenant]/proyecto
     { k: "Área", v: formatoM2(lote.area_m2) },
     { k: "Precio por m²", v: formatoUSD(lote.precio_m2) },
     { k: "Precio total", v: formatoUSD(lote.precio_total) },
-    ...(lote.estado === "apartado" ? [{ k: "Apartado hasta", v: formatoFechaHora(lote.apartado_hasta) }] : []),
+    ...(lote.estado === "apartado" ? [{
+            k: "Apartado hasta",
+            v: `${formatoFechaHora(lote.apartado_hasta)} (${tiempoRestante(lote.apartado_hasta, ahora)})`,
+          }] : []),
     { k: "Estado desde", v: formatoFechaHora(lote.estado_cambiado_en) },
     { k: "Última actualización", v: formatoFechaHora(lote.actualizado_en) },
   ];

@@ -6,6 +6,7 @@ import { TablaLotes } from "@/modules/inventario/components/tabla-lotes";
 import { FiltrosLotes } from "@/modules/inventario/components/filtros-lotes";
 import { ContadoresLotes } from "@/modules/inventario/components/contadores-lotes";
 import { Titulo } from "@/components/ui/titulo";
+import { ahoraMs } from "@/lib/tiempo";
 
 export const metadata: Metadata = { title: "Lotes" };
 
@@ -13,6 +14,7 @@ export default async function LotesPage({ params, searchParams }: PageProps<"/[t
   const { tenant } = await params;
   const filtros = await searchParams;
   await requerirEmpresa(tenant);
+  const ahora = await ahoraMs();
   const estado = esEstadoLote(filtros.estado) ? filtros.estado : undefined;
   const proyectoId = typeof filtros.proyecto === "string" && filtros.proyecto ? filtros.proyecto : undefined;
 
@@ -34,7 +36,7 @@ export default async function LotesPage({ params, searchParams }: PageProps<"/[t
             opciones: proyectos.map((p) => ({ valor: p.id, texto: p.nombre })),
           }}
         />
-        <TablaLotes tenantId={tenant} lotes={filtrados} mostrarProyecto />
+        <TablaLotes tenantId={tenant} lotes={filtrados} ahora={ahora} mostrarProyecto />
       </div>
     </>
   );
