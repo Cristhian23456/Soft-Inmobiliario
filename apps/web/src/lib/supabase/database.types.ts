@@ -190,6 +190,9 @@ isOneToOne: false
 "es_miembro":
 { Args: { "p_tenant": string }; Returns: boolean
                            },
+"importar_lotes":
+{ Args: { "p_filas": Json,"p_proyecto": string }; Returns: number
+                           },
 "liberar_apartados_vencidos":
 { Args: Record<PropertyKey, never>; Returns: number
                            },

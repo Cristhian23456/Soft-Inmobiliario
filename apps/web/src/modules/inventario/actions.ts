@@ -1,12 +1,14 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { z } from "zod";
 import { refresh } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { validar, valoresDe, type EstadoFormulario } from "@/lib/formularios";
 import { mensajeErrorDb } from "@/lib/errores-db";
 import { esquemaLote, esquemaManzana, esquemaProyecto } from "./schemas";
 import { esEstadoLote } from "./types";
+import { MAX_FILAS, type FilaImportar } from "./csv";
 
 // ---------------------------------------------------------------- Proyectos
 
@@ -118,7 +120,7 @@ export async function eliminarManzana(tenantId: string, manzanaId: string) {
 
 // ---------------------------------------------------------------- Lotes
 
-const MSJ_LOTE_REPETIDO = "Ya existe un lote con ese código en este proyecto.";
+const MSJ_LOTE_REPETIDO = "Ya existe un lote con ese código en esa manzana.";
 
 export async function crearLote(
   tenantId: string,
@@ -200,4 +202,34 @@ export async function cambiarEstadoLote(
   if (error) return { error: mensajeErrorDb(error, "cambiar el estado") };
   refresh();
   return { exito: "Estado actualizado." };
+}
+
+// ---------------------------------------------------------------- Importación
+
+const esquemaFilasImportar = z
+  .array(
+    z.object({
+      fila: z.number().int().positive(),
+      codigo: z.string().trim().min(1).max(30),
+      manzana: z.string().trim().max(20),
+      area_m2: z.number().positive(),
+      precio_m2: z.number().min(0),
+    }),
+  )
+  .min(1)
+  .max(MAX_FILAS);
+
+/** Se llama desde el importador (no desde un <form>): recibe las filas ya validadas en el navegador. */
+export async function importarLotes(
+  proyectoId: string,
+  filas: FilaImportar[],
+): Promise<{ error?: string; importados?: number }> {
+  const r = esquemaFilasImportar.safeParse(filas);
+  if (!r.success) return { error: "Los datos del archivo no son válidos. Vuelve a cargarlo." };
+
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("importar_lotes", { p_proyecto: proyectoId, p_filas: r.data });
+  if (error) return { error: mensajeErrorDb(error, "importar los lotes") };
+  refresh();
+  return { importados: data };
 }
