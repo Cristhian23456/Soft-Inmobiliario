@@ -13,9 +13,7 @@ export function validar<T extends z.ZodType>(
   esquema: T,
   formData: FormData,
 ): { ok: true; datos: z.infer<T> } | { ok: false; estado: EstadoFormulario } {
-  const valores = Object.fromEntries(
-    [...formData.entries()].filter(([, v]) => typeof v === "string") as [string, string][],
-  );
+  const valores = valoresDe(formData);
   const r = esquema.safeParse(valores);
   if (r.success) return { ok: true, datos: r.data };
   return {
@@ -34,3 +32,10 @@ export const textoOpcional = z
   .trim()
   .transform((v) => (v === "" ? undefined : v))
   .optional();
+
+/** Valores de texto del formulario, para volver a llenar los campos tras un error. */
+export function valoresDe(formData: FormData): Record<string, string> {
+  return Object.fromEntries(
+    [...formData.entries()].filter(([, v]) => typeof v === "string") as [string, string][],
+  );
+}
