@@ -6,6 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 import { validar, valoresDe, type EstadoFormulario } from "@/lib/formularios";
 import { mensajeErrorDb } from "@/lib/errores-db";
 import { esquemaLote, esquemaManzana, esquemaProyecto } from "./schemas";
+import { esEstadoLote } from "./types";
 
 // ---------------------------------------------------------------- Proyectos
 
@@ -174,4 +175,29 @@ export async function eliminarLote(tenantId: string, proyectoId: string, loteId:
   const { error } = await supabase.from("lotes").delete().eq("tenant_id", tenantId).eq("id", loteId);
   if (error) throw new Error(mensajeErrorDb(error, "eliminar el lote"));
   redirect(`/${tenantId}/proyectos/${proyectoId}`);
+}
+
+// ---------------------------------------------------------------- Estados
+
+export async function apartarLote(loteId: string, _previo: EstadoFormulario, formData: FormData): Promise<EstadoFormulario> {
+  const horas = Number(formData.get("horas") ?? 72);
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("apartar_lote", { p_lote: loteId, p_horas: horas });
+  if (error) return { error: mensajeErrorDb(error, "apartar el lote") };
+  refresh();
+  return { exito: "Lote apartado." };
+}
+
+export async function cambiarEstadoLote(
+  loteId: string,
+  _previo: EstadoFormulario,
+  formData: FormData,
+): Promise<EstadoFormulario> {
+  const estado = String(formData.get("estado") ?? "");
+  if (!esEstadoLote(estado)) return { error: "Estado inválido." };
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("cambiar_estado_lote", { p_lote: loteId, p_estado: estado });
+  if (error) return { error: mensajeErrorDb(error, "cambiar el estado") };
+  refresh();
+  return { exito: "Estado actualizado." };
 }

@@ -4,6 +4,8 @@ import { requerirEmpresa } from "@/modules/nucleo/queries";
 import { esAdmin } from "@/modules/nucleo/types";
 import { obtenerLote } from "@/modules/inventario/queries";
 import { EtiquetaEstado } from "@/modules/inventario/components/estado-lote";
+import { AccionesEstado } from "@/modules/inventario/components/acciones-estado";
+import { ROLES_ESTADO } from "@/modules/inventario/types";
 import { Titulo } from "@/components/ui/titulo";
 import { claseBoton } from "@/components/ui/boton";
 import { formatoFechaHora, formatoM2, formatoUSD } from "@/lib/formato";
@@ -15,6 +17,7 @@ export default async function LotePage({ params }: PageProps<"/[tenant]/proyecto
   const empresa = await requerirEmpresa(tenant);
   const lote = await obtenerLote(tenant, proyectoId, loteId);
   const admin = esAdmin(empresa.rol);
+  const puedeCambiarEstado = (ROLES_ESTADO as readonly string[]).includes(empresa.rol);
   const base = `/${tenant}/proyectos/${proyectoId}`;
 
   const datos = [
@@ -22,6 +25,8 @@ export default async function LotePage({ params }: PageProps<"/[tenant]/proyecto
     { k: "Área", v: formatoM2(lote.area_m2) },
     { k: "Precio por m²", v: formatoUSD(lote.precio_m2) },
     { k: "Precio total", v: formatoUSD(lote.precio_total) },
+    ...(lote.estado === "apartado" ? [{ k: "Apartado hasta", v: formatoFechaHora(lote.apartado_hasta) }] : []),
+    { k: "Estado desde", v: formatoFechaHora(lote.estado_cambiado_en) },
     { k: "Última actualización", v: formatoFechaHora(lote.actualizado_en) },
   ];
 
@@ -53,6 +58,13 @@ export default async function LotePage({ params }: PageProps<"/[tenant]/proyecto
           </div>
         ))}
       </dl>
+
+      {puedeCambiarEstado && (
+        <section className="mt-8 max-w-2xl space-y-3">
+          <h2 className="font-semibold">Cambiar estado</h2>
+          <AccionesEstado loteId={lote.id} estado={lote.estado} admin={admin} />
+        </section>
+      )}
     </>
   );
 }

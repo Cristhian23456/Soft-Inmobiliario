@@ -7,14 +7,14 @@ export type Database = {
           Tables: {
             "lotes": {
                   Row: {
-                    "actualizado_en": string,"apartado_hasta": string | null,"area_m2": number,"campos_extra": NonNullable<Json>,"codigo": string,"creado_en": string,"estado": Database["public"]['Enums']["lote_estado"],"id": string,"manzana_id": string | null,"poligono": unknown,"precio_m2": number,"precio_total": number | null,"proyecto_id": string,"tenant_id": string
+                    "actualizado_en": string,"apartado_hasta": string | null,"apartado_por": string | null,"area_m2": number,"campos_extra": NonNullable<Json>,"codigo": string,"creado_en": string,"estado": Database["public"]['Enums']["lote_estado"],"estado_cambiado_en": string,"id": string,"manzana_id": string | null,"poligono": unknown,"precio_m2": number,"precio_total": number | null,"proyecto_id": string,"tenant_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "actualizado_en"?: string,"apartado_hasta"?: string | null,"area_m2": number,"campos_extra"?: NonNullable<Json>,"codigo": string,"creado_en"?: string,"estado"?: Database["public"]['Enums']["lote_estado"],"id"?: string,"manzana_id"?: string | null,"poligono"?: unknown,"precio_m2": number,"precio_total"?: never,"proyecto_id": string,"tenant_id": string
+                    "actualizado_en"?: string,"apartado_hasta"?: string | null,"apartado_por"?: string | null,"area_m2": number,"campos_extra"?: NonNullable<Json>,"codigo": string,"creado_en"?: string,"estado"?: Database["public"]['Enums']["lote_estado"],"estado_cambiado_en"?: string,"id"?: string,"manzana_id"?: string | null,"poligono"?: unknown,"precio_m2": number,"precio_total"?: never,"proyecto_id": string,"tenant_id": string
                   }
                   Update: {
-                    "actualizado_en"?: string,"apartado_hasta"?: string | null,"area_m2"?: number,"campos_extra"?: NonNullable<Json>,"codigo"?: string,"creado_en"?: string,"estado"?: Database["public"]['Enums']["lote_estado"],"id"?: string,"manzana_id"?: string | null,"poligono"?: unknown,"precio_m2"?: number,"precio_total"?: never,"proyecto_id"?: string,"tenant_id"?: string
+                    "actualizado_en"?: string,"apartado_hasta"?: string | null,"apartado_por"?: string | null,"area_m2"?: number,"campos_extra"?: NonNullable<Json>,"codigo"?: string,"creado_en"?: string,"estado"?: Database["public"]['Enums']["lote_estado"],"estado_cambiado_en"?: string,"id"?: string,"manzana_id"?: string | null,"poligono"?: unknown,"precio_m2"?: number,"precio_total"?: never,"proyecto_id"?: string,"tenant_id"?: string
                   }
                   Relationships: [
                     {
@@ -111,7 +111,57 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
-            "crear_tenant":
+            "apartar_lote":
+{ Args: { "p_horas"?: number,"p_lote": string }; Returns: {
+              "actualizado_en": string,
+"apartado_hasta": string | null,
+"apartado_por": string | null,
+"area_m2": number,
+"campos_extra": NonNullable<Json>,
+"codigo": string,
+"creado_en": string,
+"estado": Database["public"]['Enums']["lote_estado"],
+"estado_cambiado_en": string,
+"id": string,
+"manzana_id": string | null,
+"poligono": unknown,
+"precio_m2": number,
+"precio_total": number | null,
+"proyecto_id": string,
+"tenant_id": string
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "lotes"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
+"cambiar_estado_lote":
+{ Args: { "p_estado": Database["public"]['Enums']["lote_estado"],"p_lote": string }; Returns: {
+              "actualizado_en": string,
+"apartado_hasta": string | null,
+"apartado_por": string | null,
+"area_m2": number,
+"campos_extra": NonNullable<Json>,
+"codigo": string,
+"creado_en": string,
+"estado": Database["public"]['Enums']["lote_estado"],
+"estado_cambiado_en": string,
+"id": string,
+"manzana_id": string | null,
+"poligono": unknown,
+"precio_m2": number,
+"precio_total": number | null,
+"proyecto_id": string,
+"tenant_id": string
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "lotes"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
+"crear_tenant":
 { Args: { "p_nombre": string,"p_ruc"?: string,"p_tipo"?: Database["public"]['Enums']["tenant_tipo"] }; Returns: string
                            },
 "es_miembro":
@@ -119,6 +169,9 @@ isOneToOne: false
                            },
 "tiene_rol":
 { Args: { "p_roles": (Database["public"]['Enums']["rol_tenant"])[],"p_tenant": string }; Returns: boolean
+                           },
+"transicion_lote_valida":
+{ Args: { "p_desde": Database["public"]['Enums']["lote_estado"],"p_es_admin": boolean,"p_hacia": Database["public"]['Enums']["lote_estado"] }; Returns: boolean
                            }
           }
           Enums: {
