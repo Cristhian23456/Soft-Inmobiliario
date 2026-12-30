@@ -28,3 +28,13 @@
 - **`lower(email)`:** los correos se comparan sin importar mayúsculas.
 - **Open redirect:** si la app redirige a cualquier URL que venga en `?siguiente=`, alguien podría mandar a la víctima a un sitio falso. `destinoSeguro()` solo acepta rutas internas.
 - **`auth.jwt()`:** devuelve los datos del token del usuario (por ejemplo su `email`).
+
+## Importación CSV
+- **CSV:** texto con una fila por línea y columnas separadas por coma (o `;` en Excel en español).
+- **Papaparse:** librería que lee CSV en el navegador; `header: true` convierte cada fila en un objeto `{ columna: valor }`.
+- **Validar dos veces:** en el navegador (para mostrar errores al instante) y en el servidor/base (porque el navegador se puede manipular).
+- **Transacción "todo o nada":** una función de PostgreSQL es atómica; si una fila falla, se deshacen todas.
+- **Bloque `begin … exception … end` en PL/pgSQL:** atrapa el error de una fila para reescribir el mensaje con su número y volver a lanzarlo.
+- **`unique nulls not distinct`:** en una restricción única, trata los `null` como iguales (por defecto dos `null` no chocan).
+- **`useTransition`:** marca una acción como "en curso" sin bloquear la pantalla (para mostrar "Importando…").
+- **`error.tsx`:** límite de error (error boundary) de Next.js para una sección de la app.
