@@ -1,6 +1,7 @@
 import { cache } from "react";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { compararCodigos, type EstadoLote } from "./types";
 
 export const listarProyectos = cache(async (tenantId: string) => {
   const supabase = await createClient();
@@ -37,4 +38,39 @@ export const listarManzanas = cache(async (tenantId: string, proyectoId: string)
     .order("codigo");
   if (error) throw new Error(error.message);
   return data.map((m) => ({ id: m.id, codigo: m.codigo, lotes: m.lotes[0]?.count ?? 0 }));
+});
+
+export type FilaLote = {
+  id: string;
+  codigo: string;
+  area_m2: number;
+  precio_m2: number;
+  precio_total: number | null;
+  estado: EstadoLote;
+  apartado_hasta: string | null;
+  manzana: { id: string; codigo: string } | null;
+  proyecto: { id: string; nombre: string };
+};
+
+/** Lotes de la empresa (o de un proyecto), ordenados por manzana y código. */
+export const listarLotes = cache(async (tenantId: string, proyectoId?: string): Promise<FilaLote[]> => {
+  const supabase = await createClient();
+  let consulta = supabase
+    .from("lotes")
+    .select(
+      "id, codigo, area_m2, precio_m2, precio_total, estado, apartado_hasta, manzanas (id, codigo), proyectos (id, nombre)",
+    )
+    .eq("tenant_id", tenantId);
+  if (proyectoId) consulta = consulta.eq("proyecto_id", proyectoId);
+  const { data, error } = await consulta;
+  if (error) throw new Error(error.message);
+
+  return data
+    .map(({ manzanas, proyectos, ...l }) => ({ ...l, manzana: manzanas, proyecto: proyectos! }))
+    .sort(
+      (a, b) =>
+        a.proyecto.nombre.localeCompare(b.proyecto.nombre) ||
+        compararCodigos(a.manzana?.codigo ?? "", b.manzana?.codigo ?? "") ||
+        compararCodigos(a.codigo, b.codigo),
+    );
 });
