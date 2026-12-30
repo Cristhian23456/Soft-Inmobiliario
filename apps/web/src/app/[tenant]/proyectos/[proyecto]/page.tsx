@@ -47,9 +47,14 @@ export default async function ProyectoPage({ params, searchParams }: PageProps<"
         }
         acciones={
           admin && (
-            <Link href={`${base}/editar`} className={claseBoton("secundario")}>
-              Editar
-            </Link>
+            <>
+              <Link href={`${base}/lotes/nuevo`} className={claseBoton()}>
+                + Nuevo lote
+              </Link>
+              <Link href={`${base}/editar`} className={claseBoton("secundario")}>
+                Editar proyecto
+              </Link>
+            </>
           )
         }
       >

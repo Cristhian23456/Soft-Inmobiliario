@@ -74,3 +74,21 @@ export const listarLotes = cache(async (tenantId: string, proyectoId?: string): 
         compararCodigos(a.codigo, b.codigo),
     );
 });
+
+export const obtenerLote = cache(async (tenantId: string, proyectoId: string, loteId: string) => {
+  if (!/^[0-9a-f-]{36}$/i.test(loteId)) notFound();
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("lotes")
+    .select(
+      "id, codigo, area_m2, precio_m2, precio_total, estado, apartado_hasta, actualizado_en, manzana_id, manzanas (id, codigo), proyectos (id, nombre)",
+    )
+    .eq("tenant_id", tenantId)
+    .eq("proyecto_id", proyectoId)
+    .eq("id", loteId)
+    .maybeSingle();
+  if (error) throw new Error(error.message);
+  if (!data) notFound();
+  const { manzanas, proyectos, ...lote } = data;
+  return { ...lote, manzana: manzanas, proyecto: proyectos! };
+});
