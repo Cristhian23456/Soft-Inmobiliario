@@ -14,6 +14,8 @@ import { Titulo } from "@/components/ui/titulo";
 import { BotonEnviar } from "@/components/ui/boton-enviar";
 import { ZonaPeligro } from "@/components/ui/zona-peligro";
 import { formatoFechaHora } from "@/lib/formato";
+import { enlaceWhatsApp, mensajeParaCliente } from "@/lib/whatsapp";
+import { BotonWhatsApp } from "@/components/ui/boton-whatsapp";
 
 export const metadata: Metadata = { title: "Lead" };
 
@@ -33,6 +35,21 @@ export default async function LeadPage({ params }: PageProps<"/[tenant]/clientes
   const editable = admin || (empresa.rol === "vendedor" && lead.vendedor_id === usuario?.id);
   const nombreVendedor = new Map(vendedores.map((v) => [v.id, v.nombre]));
   const cliente = lead.clientes!;
+  const loteInteres = lead.lote_id ? lotes.find((l) => l.id === lead.lote_id) : null;
+  const mensaje = mensajeParaCliente({
+    cliente: cliente.nombre.split(" ")[0],
+    vendedor: usuario?.nombre || undefined,
+    empresa: empresa.nombre,
+    lote: loteInteres
+      ? {
+          proyecto: loteInteres.proyecto.nombre,
+          codigo: loteInteres.codigo,
+          manzana: loteInteres.manzana?.codigo,
+          area_m2: loteInteres.area_m2,
+          precio_total: loteInteres.precio_total,
+        }
+      : null,
+  });
   const lotesInteres = lotes
     .filter((l) => !["vendido", "escriturado"].includes(l.estado) || l.id === lead.lote_id)
     .map((l) => ({ id: l.id, nombre: `${l.manzana ? `Mz ${l.manzana.codigo} · ` : ""}${l.codigo} (${l.estado})` }));
@@ -52,11 +69,16 @@ export default async function LeadPage({ params }: PageProps<"/[tenant]/clientes
         {cliente.nombre} <EtiquetaEtapa etapa={lead.etapas_embudo} />
       </Titulo>
 
-      {empresa.rol === "vendedor" && !lead.vendedor_id && (
-        <form action={tomarLead.bind(null, tenant, lead.id)} className="mb-6">
-          <BotonEnviar pendiente="…">Tomar este lead</BotonEnviar>
-        </form>
-      )}
+      <div className="mb-6 flex flex-wrap gap-2">
+        {cliente.telefono_e164 && (
+          <BotonWhatsApp href={enlaceWhatsApp(cliente.telefono_e164, mensaje)}>Escribir por WhatsApp</BotonWhatsApp>
+        )}
+        {empresa.rol === "vendedor" && !lead.vendedor_id && (
+          <form action={tomarLead.bind(null, tenant, lead.id)}>
+            <BotonEnviar pendiente="…">Tomar este lead</BotonEnviar>
+          </form>
+        )}
+      </div>
 
       <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
         <div className="space-y-6">

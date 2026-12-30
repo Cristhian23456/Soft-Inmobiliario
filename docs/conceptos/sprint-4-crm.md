@@ -18,3 +18,9 @@
 - **Formularios por permiso:** el vendedor no ve el selector de vendedor; además, la base lo impide con RLS (la interfaz nunca es la única barrera).
 - **Selectores dependientes en dos pasos:** el lote de interés depende del proyecto guardado; sin JavaScript extra, primero se guarda el proyecto y luego aparecen sus lotes.
 - **`Promise.all`:** lanza varias consultas a la vez en lugar de una tras otra; la página carga más rápido.
+
+## WhatsApp
+- **Enlace "click to chat" (`https://wa.me/<número>?text=<mensaje>`):** abre WhatsApp con el chat y el mensaje listos; no requiere la API de WhatsApp Business.
+- **`encodeURIComponent`:** convierte espacios, tildes y símbolos (`ñ`, `&`) en un formato seguro para una URL.
+- **`target="_blank"` + `rel="noreferrer"`:** abre en otra pestaña sin dar a la página nueva acceso a la tuya.
+- **Funciones puras para textos:** armar mensajes en funciones sin efectos secundarios permite probarlas con Vitest.
