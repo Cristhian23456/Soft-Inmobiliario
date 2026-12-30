@@ -5,7 +5,47 @@ export type Database = {
   
   "public": {
           Tables: {
-            "invitaciones": {
+            "clientes": {
+                  Row: {
+                    "actualizado_en": string,"cedula": string | null,"creado_en": string,"creado_por": string | null,"email": string | null,"id": string,"nombre": string,"notas": string | null,"telefono": string | null,"telefono_e164": string | null,"tenant_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "actualizado_en"?: string,"cedula"?: string | null,"creado_en"?: string,"creado_por"?: string | null,"email"?: string | null,"id"?: string,"nombre": string,"notas"?: string | null,"telefono"?: string | null,"telefono_e164"?: never,"tenant_id": string
+                  }
+                  Update: {
+                    "actualizado_en"?: string,"cedula"?: string | null,"creado_en"?: string,"creado_por"?: string | null,"email"?: string | null,"id"?: string,"nombre"?: string,"notas"?: string | null,"telefono"?: string | null,"telefono_e164"?: never,"tenant_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "clientes_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "tenants"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"etapas_embudo": {
+                  Row: {
+                    "es_ganada": boolean,"es_perdida": boolean,"id": string,"nombre": string,"orden": number,"tenant_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "es_ganada"?: boolean,"es_perdida"?: boolean,"id"?: string,"nombre": string,"orden"?: number,"tenant_id": string
+                  }
+                  Update: {
+                    "es_ganada"?: boolean,"es_perdida"?: boolean,"id"?: string,"nombre"?: string,"orden"?: number,"tenant_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "etapas_embudo_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "tenants"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"invitaciones": {
                   Row: {
                     "aceptada_en": string | null,"aceptada_por": string | null,"creada_por": string | null,"creado_en": string,"email": string,"expira_en": string,"id": string,"rol": Database["public"]['Enums']["rol_tenant"],"tenant_id": string,"token": string
                   }
@@ -23,6 +63,44 @@ export type Database = {
 isOneToOne: false
       referencedRelation: "tenants"
       referencedColumns: ["id"]
+    }
+                  ]
+                },"leads": {
+                  Row: {
+                    "actualizado_en": string,"cerrado_en": string | null,"cliente_id": string,"consentimiento_datos": boolean,"consentimiento_en": string | null,"creado_en": string,"etapa_id": string,"id": string,"lote_id": string | null,"notas": string | null,"origen": Database["public"]['Enums']["origen_lead"],"presupuesto": number | null,"proyecto_id": string | null,"tenant_id": string,"vendedor_id": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "actualizado_en"?: string,"cerrado_en"?: string | null,"cliente_id": string,"consentimiento_datos"?: boolean,"consentimiento_en"?: string | null,"creado_en"?: string,"etapa_id": string,"id"?: string,"lote_id"?: string | null,"notas"?: string | null,"origen"?: Database["public"]['Enums']["origen_lead"],"presupuesto"?: number | null,"proyecto_id"?: string | null,"tenant_id": string,"vendedor_id"?: string | null
+                  }
+                  Update: {
+                    "actualizado_en"?: string,"cerrado_en"?: string | null,"cliente_id"?: string,"consentimiento_datos"?: boolean,"consentimiento_en"?: string | null,"creado_en"?: string,"etapa_id"?: string,"id"?: string,"lote_id"?: string | null,"notas"?: string | null,"origen"?: Database["public"]['Enums']["origen_lead"],"presupuesto"?: number | null,"proyecto_id"?: string | null,"tenant_id"?: string,"vendedor_id"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "leads_cliente_id_tenant_id_fkey"
+      columns: ["cliente_id","tenant_id"]
+isOneToOne: false
+      referencedRelation: "clientes"
+      referencedColumns: ["id","tenant_id"]
+    },{
+      foreignKeyName: "leads_etapa_id_tenant_id_fkey"
+      columns: ["etapa_id","tenant_id"]
+isOneToOne: false
+      referencedRelation: "etapas_embudo"
+      referencedColumns: ["id","tenant_id"]
+    },{
+      foreignKeyName: "leads_lote_id_tenant_id_fkey"
+      columns: ["lote_id","tenant_id"]
+isOneToOne: false
+      referencedRelation: "lotes"
+      referencedColumns: ["id","tenant_id"]
+    },{
+      foreignKeyName: "leads_proyecto_id_tenant_id_fkey"
+      columns: ["proyecto_id","tenant_id"]
+isOneToOne: false
+      referencedRelation: "proyectos"
+      referencedColumns: ["id","tenant_id"]
     }
                   ]
                 },"lotes": {
@@ -89,6 +167,26 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "tenants"
       referencedColumns: ["id"]
+    }
+                  ]
+                },"notas_lead": {
+                  Row: {
+                    "autor_id": string | null,"creado_en": string,"id": string,"lead_id": string,"tenant_id": string,"texto": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "autor_id"?: string | null,"creado_en"?: string,"id"?: string,"lead_id": string,"tenant_id": string,"texto": string
+                  }
+                  Update: {
+                    "autor_id"?: string | null,"creado_en"?: string,"id"?: string,"lead_id"?: string,"tenant_id"?: string,"texto"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "notas_lead_lead_id_tenant_id_fkey"
+      columns: ["lead_id","tenant_id"]
+isOneToOne: false
+      referencedRelation: "leads"
+      referencedColumns: ["id","tenant_id"]
     }
                   ]
                 },"proyectos": {
@@ -184,6 +282,12 @@ isOneToOne: false
         isOneToOne: true
         isSetofReturn: false
       } },
+"crear_etapas_por_defecto":
+{ Args: { "p_tenant": string }; Returns: undefined
+                           },
+"crear_lead":
+{ Args: { "p_consentimiento"?: boolean,"p_email"?: string,"p_nombre": string,"p_notas"?: string,"p_origen"?: Database["public"]['Enums']["origen_lead"],"p_presupuesto"?: number,"p_proyecto"?: string,"p_telefono"?: string,"p_tenant": string,"p_vendedor"?: string }; Returns: string
+                           },
 "crear_tenant":
 { Args: { "p_nombre": string,"p_ruc"?: string,"p_tipo"?: Database["public"]['Enums']["tenant_tipo"] }; Returns: string
                            },
@@ -201,11 +305,17 @@ isOneToOne: false
               "desde": string,"email": string,"nombre": string,"rol": Database["public"]['Enums']["rol_tenant"],"usuario_id": string
             }[]
                            },
+"normalizar_telefono_ec":
+{ Args: { "p": string }; Returns: string
+                           },
 "tiene_rol":
 { Args: { "p_roles": (Database["public"]['Enums']["rol_tenant"])[],"p_tenant": string }; Returns: boolean
                            },
 "transicion_lote_valida":
 { Args: { "p_desde": Database["public"]['Enums']["lote_estado"],"p_es_admin": boolean,"p_hacia": Database["public"]['Enums']["lote_estado"] }; Returns: boolean
+                           },
+"ve_todos_los_leads":
+{ Args: { "p_tenant": string }; Returns: boolean
                            },
 "ver_invitacion":
 { Args: { "p_token": string }; Returns: {
@@ -214,7 +324,7 @@ isOneToOne: false
                            }
           }
           Enums: {
-            "lote_estado": "disponible"|"apartado"|"reservado"|"negociacion"|"vendido"|"escriturado","rol_tenant": "dueno"|"gerente"|"vendedor"|"cobranza"|"arquitecto"|"maestro"|"encargado","tenant_tipo": "inmobiliaria"|"estudio"|"tienda"
+            "lote_estado": "disponible"|"apartado"|"reservado"|"negociacion"|"vendido"|"escriturado","origen_lead": "whatsapp"|"facebook"|"instagram"|"web"|"referido"|"visita"|"otro","rol_tenant": "dueno"|"gerente"|"vendedor"|"cobranza"|"arquitecto"|"maestro"|"encargado","tenant_tipo": "inmobiliaria"|"estudio"|"tienda"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -330,7 +440,7 @@ export type CompositeTypes<
 export const Constants = {
   "public": {
           Enums: {
-            "lote_estado": ["disponible", "apartado", "reservado", "negociacion", "vendido", "escriturado"],"rol_tenant": ["dueno", "gerente", "vendedor", "cobranza", "arquitecto", "maestro", "encargado"],"tenant_tipo": ["inmobiliaria", "estudio", "tienda"]
+            "lote_estado": ["disponible", "apartado", "reservado", "negociacion", "vendido", "escriturado"],"origen_lead": ["whatsapp", "facebook", "instagram", "web", "referido", "visita", "otro"],"rol_tenant": ["dueno", "gerente", "vendedor", "cobranza", "arquitecto", "maestro", "encargado"],"tenant_tipo": ["inmobiliaria", "estudio", "tienda"]
           }
         }
 } as const
