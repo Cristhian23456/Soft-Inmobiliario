@@ -18,3 +18,13 @@
 - **`revoke execute`:** quitar a los roles `anon` y `authenticated` el permiso de ejecutar una función que solo debe usar el sistema.
 - **`connection()` (Next.js):** marca que un componente depende de la petición actual; necesario para usar la hora actual con Cache Components.
 - **Pureza en React:** un componente debe devolver lo mismo con las mismas entradas; `Date.now()` rompe eso, por eso el linter lo marca.
+
+## Invitaciones y roles
+- **Token de invitación:** identificador aleatorio (UUID v4, 122 bits) que funciona como "llave" del enlace. Quien lo tiene puede ver la invitación, pero solo la acepta el dueño del correo.
+- **`security definer` con cuidado:** `aceptar_invitacion` necesita insertar en `miembros` aunque el invitado aún no es miembro; por eso corre con permisos del dueño de la función, pero valida todo antes (vigencia, correo, uso único).
+- **`select ... for update`:** bloquea la fila de la invitación mientras se acepta, para que no se use dos veces al mismo tiempo.
+- **`on conflict do nothing`:** si ya era miembro, no falla ni duplica.
+- **Índice único parcial (`where aceptada_en is null`):** la regla "una pendiente por correo" solo aplica a las no aceptadas.
+- **`lower(email)`:** los correos se comparan sin importar mayúsculas.
+- **Open redirect:** si la app redirige a cualquier URL que venga en `?siguiente=`, alguien podría mandar a la víctima a un sitio falso. `destinoSeguro()` solo acepta rutas internas.
+- **`auth.jwt()`:** devuelve los datos del token del usuario (por ejemplo su `email`).

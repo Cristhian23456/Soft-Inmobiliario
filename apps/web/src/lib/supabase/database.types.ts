@@ -5,7 +5,27 @@ export type Database = {
   
   "public": {
           Tables: {
-            "lotes": {
+            "invitaciones": {
+                  Row: {
+                    "aceptada_en": string | null,"aceptada_por": string | null,"creada_por": string | null,"creado_en": string,"email": string,"expira_en": string,"id": string,"rol": Database["public"]['Enums']["rol_tenant"],"tenant_id": string,"token": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "aceptada_en"?: string | null,"aceptada_por"?: string | null,"creada_por"?: string | null,"creado_en"?: string,"email": string,"expira_en"?: string,"id"?: string,"rol": Database["public"]['Enums']["rol_tenant"],"tenant_id": string,"token"?: string
+                  }
+                  Update: {
+                    "aceptada_en"?: string | null,"aceptada_por"?: string | null,"creada_por"?: string | null,"creado_en"?: string,"email"?: string,"expira_en"?: string,"id"?: string,"rol"?: Database["public"]['Enums']["rol_tenant"],"tenant_id"?: string,"token"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "invitaciones_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "tenants"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"lotes": {
                   Row: {
                     "actualizado_en": string,"apartado_hasta": string | null,"apartado_por": string | null,"area_m2": number,"campos_extra": NonNullable<Json>,"codigo": string,"creado_en": string,"estado": Database["public"]['Enums']["lote_estado"],"estado_cambiado_en": string,"id": string,"manzana_id": string | null,"poligono": unknown,"precio_m2": number,"precio_total": number | null,"proyecto_id": string,"tenant_id": string
                   }
@@ -111,7 +131,10 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
-            "apartar_lote":
+            "aceptar_invitacion":
+{ Args: { "p_token": string }; Returns: string
+                           },
+"apartar_lote":
 { Args: { "p_horas"?: number,"p_lote": string }; Returns: {
               "actualizado_en": string,
 "apartado_hasta": string | null,
@@ -167,11 +190,24 @@ isOneToOne: false
 "es_miembro":
 { Args: { "p_tenant": string }; Returns: boolean
                            },
+"liberar_apartados_vencidos":
+{ Args: Record<PropertyKey, never>; Returns: number
+                           },
+"listar_miembros":
+{ Args: { "p_tenant": string }; Returns: {
+              "desde": string,"email": string,"nombre": string,"rol": Database["public"]['Enums']["rol_tenant"],"usuario_id": string
+            }[]
+                           },
 "tiene_rol":
 { Args: { "p_roles": (Database["public"]['Enums']["rol_tenant"])[],"p_tenant": string }; Returns: boolean
                            },
 "transicion_lote_valida":
 { Args: { "p_desde": Database["public"]['Enums']["lote_estado"],"p_es_admin": boolean,"p_hacia": Database["public"]['Enums']["lote_estado"] }; Returns: boolean
+                           },
+"ver_invitacion":
+{ Args: { "p_token": string }; Returns: {
+              "email": string,"empresa": string,"estado": string,"rol": Database["public"]['Enums']["rol_tenant"]
+            }[]
                            }
           }
           Enums: {
